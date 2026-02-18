@@ -1,17 +1,22 @@
 import { useState } from 'react';
 import CreateModal from '@/components/Blog/CreateModal';
+import DeleteModal from '@/components/Blog/DeleteModal';
 import EditModal from '@/components/Blog/EditModal';
+import PaginationUi from '@/components/ui/pagination';
 import type { Blog } from '@/types/blog';
+import type { Pagination } from '@/types/pagination';
 
 interface Props {
     blogs: {
         data: Blog[];
+        links: Pagination[];
     };
 }
 
 export default function Index({ blogs }: Props) {
     const [openCreateModal, setOpenCreateModal] = useState<boolean>(false);
     const [openUpdateModal, setOpenUpdateModal] = useState<boolean>(false);
+    const [openDeleteModal, setOpenDeleteModal] = useState<boolean>(false);
     const [selectedBlog, setSelectedBlog] = useState<Blog | null>(null);
 
     return (
@@ -41,19 +46,30 @@ export default function Index({ blogs }: Props) {
                                     <button
                                         className="rounded-md border border-yellow-600 bg-yellow-200 p-1 text-yellow-600"
                                         onClick={() => {
-                                            setOpenUpdateModal(true)
-                                            setSelectedBlog(blog)
+                                            setOpenUpdateModal(true);
+                                            setSelectedBlog(blog);
                                         }}
                                     >
                                         Edit
                                     </button>
-                                    <button className="rounded-md border border-red-600 bg-red-200 p-1 text-red-600">Hapus</button>
+                                    <button
+                                        className="rounded-md border border-red-600 bg-red-200 p-1 text-red-600"
+                                        onClick={() => {
+                                            setOpenDeleteModal(true);
+                                            setSelectedBlog(blog);
+                                        }}
+                                    >
+                                        Hapus
+                                    </button>
                                 </td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
             </div>
+
+            {/* pagination */}
+            <PaginationUi links={blogs.links} />
 
             {/* modal create */}
             {openCreateModal && (
@@ -69,6 +85,15 @@ export default function Index({ blogs }: Props) {
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
                     <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
                         <EditModal onClose={() => setOpenUpdateModal(false)} blog={selectedBlog} />
+                    </div>
+                </div>
+            )}
+
+            {/* modal delete */}
+            {openDeleteModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+                    <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+                        <DeleteModal onClose={() => setOpenDeleteModal(false)} blog={selectedBlog} />
                     </div>
                 </div>
             )}
