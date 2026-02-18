@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import CreateModal from '@/components/Blog/CreateModal';
+import EditModal from '@/components/Blog/EditModal';
 import type { Blog } from '@/types/blog';
 
 interface Props {
@@ -9,13 +10,16 @@ interface Props {
 }
 
 export default function Index({ blogs }: Props) {
-    const [open, setOpen] = useState<boolean>(false);
+    const [openCreateModal, setOpenCreateModal] = useState<boolean>(false);
+    const [openUpdateModal, setOpenUpdateModal] = useState<boolean>(false);
+    const [selectedBlog, setSelectedBlog] = useState<Blog | null>(null);
+
     return (
         <div className="p-10">
             <div className="mb-6 flex items-center justify-between">
                 <h1 className="text-2xl font-semibold text-gray-800">Blog List</h1>
-                <button className="rounded-lg bg-black px-4 py-2 text-sm text-white hover:bg-gray-800" onClick={() => setOpen(true)}>
-                    + Create Blog
+                <button className="rounded-lg bg-black px-4 py-2 text-sm text-white hover:bg-gray-800" onClick={() => setOpenCreateModal(true)}>
+                    Create Blog
                 </button>
             </div>
 
@@ -25,13 +29,26 @@ export default function Index({ blogs }: Props) {
                         <tr>
                             <th className="px-6 py-3 font-medium">Title</th>
                             <th className="px-6 py-3 font-medium">Content</th>
+                            <th className="px-6 py-3 font-medium">Aksi</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 text-sm">
                         {blogs.data.map((blog) => (
                             <tr key={blog.id} className="transition hover:bg-gray-50">
                                 <td className="px-6 py-4 font-medium text-gray-800">{blog.title}</td>
-                                <td className="line-clamp-2 px-6 py-4 text-gray-600">{blog.content}</td>
+                                <td className="px-6 py-4 text-gray-600">{blog.content}</td>
+                                <td className="flex items-center justify-center gap-x-5 px-6 py-4 text-gray-600">
+                                    <button
+                                        className="rounded-md border border-yellow-600 bg-yellow-200 p-1 text-yellow-600"
+                                        onClick={() => {
+                                            setOpenUpdateModal(true)
+                                            setSelectedBlog(blog)
+                                        }}
+                                    >
+                                        Edit
+                                    </button>
+                                    <button className="rounded-md border border-red-600 bg-red-200 p-1 text-red-600">Hapus</button>
+                                </td>
                             </tr>
                         ))}
                     </tbody>
@@ -39,10 +56,19 @@ export default function Index({ blogs }: Props) {
             </div>
 
             {/* modal create */}
-            {open && (
+            {openCreateModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
                     <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
-                        <CreateModal onClose={() => setOpen(false)} />
+                        <CreateModal onClose={() => setOpenCreateModal(false)} />
+                    </div>
+                </div>
+            )}
+
+            {/* modal update */}
+            {openUpdateModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+                    <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+                        <EditModal onClose={() => setOpenUpdateModal(false)} blog={selectedBlog} />
                     </div>
                 </div>
             )}

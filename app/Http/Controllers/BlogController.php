@@ -23,4 +23,13 @@ class BlogController extends Controller
         ]));
         return redirect()->route('blogs.index');
     }
+
+    public function update(Request $request, Blog $blog)
+    {
+        $blog->update($request->validate([
+            'title' => 'required',
+            'content' => 'required'
+        ]));
+        return \redirect()->route('blogs.index');
+    }
 }
