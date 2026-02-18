@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import CreateModal from '@/components/Blog/CreateModal';
 import DeleteModal from '@/components/Blog/DeleteModal';
@@ -11,13 +12,47 @@ interface Props {
         data: Blog[];
         links: Pagination[];
     };
+    filters: {
+        search?: string;
+        sort?: string;
+        direction?: 'asc' | 'desc';
+    }
 }
 
-export default function Index({ blogs }: Props) {
+export default function Index({ blogs, filters }: Props) {
     const [openCreateModal, setOpenCreateModal] = useState<boolean>(false);
     const [openUpdateModal, setOpenUpdateModal] = useState<boolean>(false);
     const [openDeleteModal, setOpenDeleteModal] = useState<boolean>(false);
     const [selectedBlog, setSelectedBlog] = useState<Blog | null>(null);
+    const [search, setSearch] = useState<string>(filters.search ?? '');
+    const [sort, setSort] = useState<string>(filters.sort ?? 'created_at');
+    const [direction, setDirection] = useState<string>(filters.direction ?? 'desc' );
+
+    function handleSearch(e: React.ChangeEvent<HTMLInputElement>) {
+        setSearch(e.target.value);
+        router.get('/blogs', {search: e.target.value}, {
+            preserveState: true,
+            replace: true,
+        });
+    }
+    
+    function handleSort(column: string) {
+        let newDirection = 'asc';
+        if (sort === column && direction === 'asc') {
+            newDirection = 'desc';
+        }
+        setSort(column);
+        setDirection(newDirection);
+        router.get('blogs', {
+            search: search,
+            sort: column,
+            direction: newDirection
+        }, {
+            preserveState: true,
+            replace: true,
+            preserveScroll: true,
+        });
+    }
 
     return (
         <div className="p-10">
@@ -28,11 +63,19 @@ export default function Index({ blogs }: Props) {
                 </button>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            {/* search input */}
+            <input type="text" className='p-2 border border-slate-200 rounded-md' placeholder='Cari judul blog' value={search} onChange={handleSearch} />
+
+            <div className="mt-5 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
                 <table className="w-full border-collapse text-left">
                     <thead className="bg-gray-50 text-sm text-gray-600">
                         <tr>
-                            <th className="px-6 py-3 font-medium">Title</th>
+                            <th className="px-6 py-3 font-medium cursor-pointer" onClick={() => handleSort('title')}>
+                                Title
+                                {sort === 'title' && (
+                                    <span className='ml-1'>{direction === 'asc' ? '↑' : '↓'}</span>
+                                )}
+                            </th>
                             <th className="px-6 py-3 font-medium">Content</th>
                             <th className="px-6 py-3 font-medium">Aksi</th>
                         </tr>
